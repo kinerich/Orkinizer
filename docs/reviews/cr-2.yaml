@@ -1,0 +1,67 @@
+format: ork.review
+review_id: CR-2
+scope: ui-and-integration
+verdict: pass
+summary: >-
+  UI and integration review pass for pages, main window wiring, dialogs, services integration,
+  accessibility hooks, visual QA, and automated UI tests.
+verified_checks:
+  - Main window navigation, sidebar buttons, Ctrl/Ctrl+comma shortcuts, quick add menu.
+  - Due banner, toast, scheduler notification wiring, reminder nav due counts.
+  - Cross-page open plan/goal flows.
+  - Goal detail: create/edit goal, checklists, items, progress updates, notes, plan linking.
+  - Plans: create/edit, status workflow, action checklist creation, template copy picker, delete confirmation.
+  - Library: notes search/tag filters/create/update, templates create/search/duplicate/delete/copy.
+  - Reminders: create with links/timezone/recurrence, due/upcoming/history, complete/dismiss/snooze, settings notification.
+  - Visual QA screenshots for Today, Goals, goal detail, Plans, plan detail, Library, Reminders, Settings, and reminder dialog.
+  - Widget lookup helpers now prefer visible widgets, avoiding hidden duplicate buttons from stacked pages.
+findings:
+  - id: F-001
+    severity: major
+    status: fixed
+    file: src/ui
+    summary: >-
+      UI date/time logic, greeting hour, Today snooze actions, dialog defaults, and Settings backup
+      filename used system clock calls instead of the injected Clock. UI is now clock-consistent.
+    resolution: Clock reference injected into TodayPage, GoalsPage, PlansPage, LibraryPage, RemindersPage,
+      SettingsPage, GoalDialog, PlanDialog, ReminderDialog, and Today/Reminders snooze logic.
+  - id: F-002
+    severity: major
+    status: fixed
+    file: src/ui/widgets.cpp
+    summary: >-
+      clearLayout hid and deleteLater-deleted top-level widgets while still deleting layout items,
+      which could leave stale hidden widgets alive across rapid refreshes and confused global test lookups.
+    resolution: clearLayout hides and deleteLater-deletes widgets, recursively clears child layouts,
+      and deletes layout items without double-deleting widgets.
+  - id: F-003
+    severity: minor
+    status: fixed
+    file: src/ui/library_page.cpp
+    summary: >-
+      The template preview summary said "+ 1 more steps" for a single remaining step.
+    resolution: The plural is now chosen correctly for one versus multiple remaining steps.
+  - id: F-004
+    severity: minor
+    status: fixed
+    file: src/ui/dialogs.cpp
+    summary: >-
+      The ReminderDialog explanatory label was not word-wrapped and clipped in the offscreen visual QA.
+    resolution: The label now uses wrapLabel.
+  - id: F-005
+    severity: minor
+    status: fixed
+    file: README.md
+    summary: >-
+      README documented the backup JSON version under "format_version", while the implementation and tests
+      use "version".
+    resolution: README corrected to "version".
+verified_evidence:
+  - ui_tests: pass (6 tests, 1 skipped visual QA unless ORKINIZER_SCREENSHOT_DIR is set)
+  - ctest: 2/2 tests passed
+  - full build: clean, no compiler warnings
+test_gaps:
+  - Visual QA screenshots require ORKINIZER_SCREENSHOT_DIR=/home/kenji/Orkinizer/docs/screenshots.
+residual_risks:
+  - Reminders only notify while the app is running; missed reminders appear in-app at next launch.
+  - Import is full replace and writes a pre-import safety backup.

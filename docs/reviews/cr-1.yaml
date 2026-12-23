@@ -1,0 +1,53 @@
+format: ork.review
+review_id: CR-1
+scope: backend
+verdict: pass
+summary: >-
+  Backend review pass for domain, SQLite persistence, services, scheduler, TodayData, and backup code.
+  All required behaviors were inspected and covered by backend tests; findings were resolved before final delivery.
+verified_checks:
+  - Schedule math: DST spring-forward gap, fall-back ambiguity, monthly clamping, daily/weekly/none recurrence.
+  - Validation and tag normalization: allowed tag forms, length/count limits, invalid tags rejected.
+  - Schema: user_version 1, idempotent open, CHECK constraints, foreign keys, template link constraints, future schema version rejected.
+  - Goal/plan/checklist/note/progress CRUD, cascade and SET NULL behavior.
+  - Checklist template creation, ordering, copy to goal/plan, duplicate/update flows.
+  - Note search, tag filtering, and update flows.
+  - Reminder create/validation, fire, complete, dismiss, snooze, recurrence, edit semantics.
+  - Reminder scheduler startup summary, per-reminder firing, notifier failure handling, missed reminders.
+  - TodayData sectioning for overdue/today/upcoming plans, steps, due/today/upcoming reminders.
+  - Backup export schema, roundtrip, strict validation, duplicate IDs, dangling refs, bad timestamps/zones, pre-import safety backup.
+findings:
+  - id: F-001
+    severity: major
+    status: fixed
+    file: src/data
+    summary: >-
+      Optional text fields can be empty strings (for example progress improved/achieved/next_step, plan
+      details, checklist description, note bodyMarkdown, reminder notes, tags). Qt binds a null QString
+      as SQL NULL, which failed NOT NULL columns. A sqlh::text helper now binds empty strings for these
+      optional text columns.
+    resolution: Added ork::sqlh::text and applied it to all NOT NULL text bindings in src/data repository code.
+  - id: F-002
+    severity: major
+    status: fixed
+    file: src/services
+    summary: >-
+      int/qsizetype conversions in checklist reorder bounds handling and backup import summary counters
+      could trigger -Wconversion/-Wsign-conversion warnings.
+    resolution: Reorder now uses qsizetype index arithmetic; backup summary counters cast parsed sizes to int.
+  - id: F-003
+    severity: minor
+    status: fixed
+    file: tests
+    summary: >-
+      Backup snapshot equality assertions needed operator== for domain model comparison.
+    resolution: Added defaulted equality operators to domain model structs in src/domain/models.h.
+verified_evidence:
+  - backend_tests: pass (14 tests)
+  - ctest: 2/2 tests passed
+  - full build: clean, no compiler warnings
+test_gaps:
+  - []
+residual_risks:
+  - Migration support for schema versions newer than 1 is intentionally rejected; older versions are upgraded to the current schema.
+  - Backup import is full replace by design; a pre-import safety backup is written before replacement.

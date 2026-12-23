@@ -1,7 +1,7 @@
 #include "ui/analytics_page.h"
 #include "ui/widgets.h"
 
-#include <QHBoxLayout>
+#include <QGridLayout>
 #include <QLabel>
 #include <QVBoxLayout>
 
@@ -17,7 +17,7 @@ QWidget* makeStat(const QString& value, const QString& caption, QWidget* parent)
     layout->setContentsMargins(16, 12, 16, 12);
     layout->setSpacing(2);
     auto* valueLabel = label(value, "statValue", frame);
-    auto* captionLabel = label(caption, "statLabel", frame);
+    auto* captionLabel = wrapLabel(caption, "statLabel", frame);
     layout->addWidget(valueLabel);
     layout->addWidget(captionLabel);
     return frame;
@@ -40,20 +40,29 @@ AnalyticsPage::AnalyticsPage(QWidget* parent)
         "pageSubtitle", this);
     root->addWidget(subtitle);
 
-    QHBoxLayout* statsLayout = new QHBoxLayout(this);
-    statsLayout->setContentsMargins(0, 0, 0, 0);
-    statsLayout->setSpacing(10);
-    root->addLayout(statsLayout, 0);
+    QList<QWidget*> stats;
+    stats.append(makeStat(QStringLiteral("0"), QStringLiteral("Goals"), this));
+    stats.append(makeStat(QStringLiteral("0"), QStringLiteral("Active goals"), this));
+    stats.append(makeStat(QStringLiteral("0"), QStringLiteral("Achieved goals"), this));
+    stats.append(makeStat(QStringLiteral("0"), QStringLiteral("Paused goals"), this));
+    stats.append(makeStat(QStringLiteral("0"), QStringLiteral("Plans"), this));
+    stats.append(makeStat(QStringLiteral("0"), QStringLiteral("Done plans"), this));
+    stats.append(makeStat(QStringLiteral("0"), QStringLiteral("In progress plans"), this));
+    stats.append(makeStat(QStringLiteral("0"), QStringLiteral("Checklist items"), this));
+    stats.append(makeStat(QStringLiteral("0"), QStringLiteral("Done checklist items"), this));
+    stats.append(makeStat(QStringLiteral("0"), QStringLiteral("Notes"), this));
+    stats.append(makeStat(QStringLiteral("0"), QStringLiteral("Reminders"), this));
 
-    statsLayout->addWidget(makeStat(QStringLiteral("0"), QStringLiteral("Goals"), this), 1);
-    statsLayout->addWidget(makeStat(QStringLiteral("0"), QStringLiteral("Active goals"), this), 1);
-    statsLayout->addWidget(makeStat(QStringLiteral("0"), QStringLiteral("Achieved goals"), this), 1);
-    statsLayout->addWidget(makeStat(QStringLiteral("0"), QStringLiteral("Paused goals"), this), 1);
-    statsLayout->addWidget(makeStat(QStringLiteral("0"), QStringLiteral("Plans"), this), 1);
-    statsLayout->addWidget(makeStat(QStringLiteral("0"), QStringLiteral("Done plans"), this), 1);
-    statsLayout->addWidget(makeStat(QStringLiteral("0"), QStringLiteral("In progress plans"), this), 1);
-    statsLayout->addWidget(makeStat(QStringLiteral("0"), QStringLiteral("Checklist items"), this), 1);
-    statsLayout->addWidget(makeStat(QStringLiteral("0"), QStringLiteral("Done checklist items"), this), 1);
-    statsLayout->addWidget(makeStat(QStringLiteral("0"), QStringLiteral("Notes"), this), 1);
-    statsLayout->addWidget(makeStat(QStringLiteral("0"), QStringLiteral("Reminders"), this), 1);
+    QGridLayout* statsLayout = new QGridLayout(this);
+    statsLayout->setContentsMargins(0, 0, 0, 0);
+    statsLayout->setHorizontalSpacing(10);
+    statsLayout->setVerticalSpacing(10);
+    int row = 0;
+    int col = 0;
+    for (QWidget* stat : stats) {
+        statsLayout->addWidget(stat, col, row);
+        ++col;
+        if (col >= 4) { ++row; col = 0; }
+    }
+    root->addLayout(statsLayout, 0);
 }

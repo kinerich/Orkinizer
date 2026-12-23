@@ -6,7 +6,9 @@ deliverable: Orkinizer
 summary: >-
   Orkinizer is fully implemented and verified: clean Release build, 14 backend tests and 6 UI tests
   pass under CTest, two formal code-review gates are recorded as passing with their findings fixed,
-  and visual QA screenshots are stored under docs/screenshots.
+  visual QA screenshots are stored under docs/screenshots, long dialog explanatory text now wraps
+  fully with a slightly larger font, and the Analytics page uses a four-column stat grid with
+  wrapping captions.
 stack:
   language: C++20
   ui_framework: Qt 6.11.3 Widgets
@@ -70,5 +72,5 @@ limitations:
   - Import replaces all current data and writes a pre-import safety backup; it does not merge.
   - Windows and macOS builds/tests were not executed in this environment.
   - Linux development used Fedora 44, Qt 6.11.3, GCC 16.2.1, CMake 4.3.0.
-  - The new Analytics page currently displays summary placeholders; wiring it to live service data requires additional implementation.
+  - The new Analytics page displays placeholder values in a four-column stat grid with wrapping captions.
   - The Assistant chatbot currently responds to simple keyword commands; deeper natural-language scheduling with holidays is not implemented.
